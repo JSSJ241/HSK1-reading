@@ -1,0 +1,381 @@
+  <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f5f0">
+<title>HSK 1 · 阅读</title>
+<style>
+:root{
+  --fs: 30px;
+  --bg:#f7f5f0;
+  --card:#ffffff;
+  --ink:#1c1c1e;
+  --accent:#c0392b;
+  --muted:#8a8a8e;
+  --line:#e2ded6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  padding-bottom:210px;
+  -webkit-text-size-adjust:100%;
+}
+header{
+  position:sticky;top:0;z-index:10;
+  background:rgba(247,245,240,.93);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:10px 16px;
+  padding-top:calc(10px + env(safe-area-inset-top));
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+h1{font-size:16px;margin:0;flex:1;font-weight:600;letter-spacing:.3px;color:var(--muted);}
+button{
+  font:inherit;font-size:15px;
+  background:#fff;border:1px solid #d8d3c8;border-radius:10px;
+  padding:6px 12px;color:var(--ink);cursor:pointer;
+  touch-action:manipulation;
+}
+button:active{background:#eee9df;}
+button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+main{max-width:820px;margin:0 auto;padding:18px 20px 40px;}
+.chapter{margin-bottom:44px;}
+.chapter h2{
+  font-size:calc(var(--fs)*0.66);
+  margin:0 0 2px;font-weight:600;line-height:1.3;
+}
+.chapter h2 small{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:3px;}
+.sentence{margin:16px 0;}
+.zh{font-size:var(--fs);line-height:1.85;letter-spacing:.6px;}
+.w{cursor:pointer;border-radius:6px;padding:1px 2px;transition:background .12s;display:inline-block;}
+.w:active,.w.active{background:#ffe7a3;}
+.p{color:var(--muted);}
+.ru{
+  display:none;font-size:15px;color:var(--muted);
+  line-height:1.45;margin-top:6px;
+}
+body.show-ru .ru{display:block;}
+
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:var(--card);
+  border-top:1px solid var(--line);
+  box-shadow:0 -6px 26px rgba(0,0,0,.07);
+  padding:12px 20px calc(14px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:16px;
+  min-height:104px;
+}
+#sBig{font-size:52px;line-height:1;font-weight:500;min-width:1em;}
+#sMeta{flex:1;min-width:0;}
+#sPy{font-size:19px;color:var(--accent);letter-spacing:.4px;}
+#sTr{font-size:16px;margin-top:3px;line-height:1.35;}
+#sSpeak{font-size:22px;padding:10px 14px;border-radius:12px;display:none;}
+
+.vocab{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;}
+.vocab summary{cursor:pointer;font-size:16px;font-weight:600;padding:10px 0;outline:none;}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:6px;}
+.vitem{background:#fff;border:1px solid #eae5db;border-radius:10px;padding:8px 10px;}
+.vz{font-size:20px;}
+.vp{font-size:12px;color:var(--accent);}
+.vr{font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HSK 1 · 阅读</h1>
+  <button id="btnRu">Перевод</button>
+  <button id="btnMinus">A−</button>
+  <button id="btnPlus">A+</button>
+</header>
+
+<main id="app"></main>
+
+<div id="sheet">
+  <div id="sBig"></div>
+  <div id="sMeta">
+    <div id="sPy">Нажмите на слово</div>
+    <div id="sTr">Здесь появятся пиньинь и перевод</div>
+  </div>
+  <button id="sSpeak">🔊</button>
+</div>
+
+<script>
+/* ---------------- СЛОВАРЬ HSK 1 ---------------- */
+const DICT = {
+"我":["wǒ","я"],"我们":["wǒmen","мы"],"你":["nǐ","ты"],"你们":["nǐmen","вы"],
+"他":["tā","он"],"她":["tā","она"],"它":["tā","оно"],"的":["de","притяж. частица"],
+"是":["shì","быть"],"有":["yǒu","иметь, есть"],"在":["zài","в; находиться"],
+"不":["bù","не"],"很":["hěn","очень"],"也":["yě","тоже"],"都":["dōu","все"],
+"和":["hé","и"],"家":["jiā","семья, дом"],"人":["rén","человек"],"里":["lǐ","внутри"],
+"爸爸":["bàba","папа"],"妈妈":["māma","мама"],"姐姐":["jiějie","старшая сестра"],
+"哥哥":["gēge","старший брат"],"弟弟":["dìdi","младший брат"],"妹妹":["mèimei","младшая сестра"],
+"儿子":["érzi","сын"],"女儿":["nǚ'ér","дочь"],"朋友":["péngyou","друг"],
+"老师":["lǎoshī","учитель"],"学生":["xuésheng","ученик"],"大学生":["dàxuéshēng","студент"],
+"医生":["yīshēng","врач"],"中国":["Zhōngguó","Китай"],"北京":["Běijīng","Пекин"],
+"美国":["Měiguó","Америка"],"汉语":["Hànyǔ","китайский язык"],"名字":["míngzi","имя"],
+"学校":["xuéxiào","школа"],"商店":["shāngdiàn","магазин"],"饭馆":["fànguǎn","ресторан"],
+"医院":["yīyuàn","больница"],"房间":["fángjiān","комната"],
+"工作":["gōngzuò","работа; работать"],"学习":["xuéxí","учиться"],
+"睡觉":["shuìjiào","спать"],"吃":["chī","есть"],"喝":["hē","пить"],
+"买":["mǎi","покупать"],"卖":["mài","продавать"],"看":["kàn","смотреть"],
+"看见":["kànjiàn","увидеть"],"听":["tīng","слушать"],"说":["shuō","говорить"],
+"问":["wèn","спрашивать"],"想":["xiǎng","хотеть; думать"],"要":["yào","хотеть; нужно"],
+"喜欢":["xǐhuan","нравиться"],"叫":["jiào","звать; называть"],"住":["zhù","жить"],
+"回":["huí","возвращаться"],"去":["qù","идти, ехать"],"来":["lái","приходить"],
+"坐":["zuò","сидеть"],"开":["kāi","открывать"],"做":["zuò","делать"],
+"认识":["rènshi","знать (человека)"],"知道":["zhīdào","знать"],
+"谢谢":["xièxie","спасибо"],"再见":["zàijiàn","до свидания"],
+"对不起":["duìbuqǐ","извините"],"没关系":["méiguānxi","ничего страшного"],
+"不客气":["búkèqi","не за что"],"请":["qǐng","пожалуйста"],
+"好":["hǎo","хороший"],"大":["dà","большой"],"小":["xiǎo","маленький"],
+"多":["duō","много"],"少":["shǎo","мало"],"高":["gāo","высокий"],
+"冷":["lěng","холодный"],"热":["rè","жаркий"],"忙":["máng","занятый"],
+"累":["lèi","уставший"],"高兴":["gāoxìng","радостный, довольный"],
+"漂亮":["piàoliang","красивый"],"新":["xīn","новый"],"旧":["jiù","старый"],
+"贵":["guì","дорогой"],"便宜":["piányi","дешёвый"],"好吃":["hǎochī","вкусный"],
+"对":["duì","правильный; верно"],"错":["cuò","ошибочный"],"太":["tài","слишком"],
+"一点":["yìdiǎn","немного"],"一下":["yíxià","немного, разок"],"一起":["yìqǐ","вместе"],
+"今天":["jīntiān","сегодня"],"明天":["míngtiān","завтра"],"昨天":["zuótiān","вчера"],
+"现在":["xiànzài","сейчас"],"早上":["zǎoshang","утро"],"上午":["shàngwǔ","первая половина дня"],
+"中午":["zhōngwǔ","полдень"],"下午":["xiàwǔ","вторая половина дня"],"晚上":["wǎnshang","вечер"],
+"时候":["shíhou","время, момент"],"时间":["shíjiān","время"],
+"星期":["xīngqī","неделя"],"星期一":["xīngqīyī","понедельник"],"星期六":["xīngqīliù","суббота"],
+"年":["nián","год"],"月":["yuè","месяц"],"日":["rì","день"],"号":["hào","число (дата)"],
+"点":["diǎn","час; точка"],"分":["fēn","минута"],
+"天气":["tiānqì","погода"],"下雨":["xiàyǔ","идёт дождь"],
+"水":["shuǐ","вода"],"茶":["chá","чай"],"咖啡":["kāfēi","кофе"],"牛奶":["niúnǎi","молоко"],
+"米饭":["mǐfàn","рис"],"面条":["miàntiáo","лапша"],"菜":["cài","блюдо, еда"],
+"饭":["fàn","еда, приём пищи"],"水果":["shuǐguǒ","фрукты"],"苹果":["píngguǒ","яблоко"],
+"鸡蛋":["jīdàn","яйцо"],"东西":["dōngxi","вещь"],"衣服":["yīfu","одежда"],
+"电视":["diànshì","телевизор"],"电脑":["diànnǎo","компьютер"],"手机":["shǒujī","мобильный телефон"],
+"电话":["diànhuà","телефон"],"书":["shū","книга"],"桌子":["zhuōzi","стол"],
+"椅子":["yǐzi","стул"],"床":["chuáng","кровать"],"钱":["qián","деньги"],
+"块":["kuài","юань (счётн.)"],"岁":["suì","год (возраст)"],
+"个":["gè","счётное слово"],"只":["zhī","счётн. (животные)"],"件":["jiàn","счётн. (одежда)"],
+"本":["běn","счётн. (книги)"],"杯":["bēi","чашка"],
+"猫":["māo","кошка"],"小猫":["xiǎomāo","котёнок"],"狗":["gǒu","собака"],
+"小白":["Xiǎobái","Сяобай (имя)"],"大卫":["Dàwèi","Давид (имя)"],
+"一":["yī","один"],"二":["èr","два"],"三":["sān","три"],"四":["sì","четыре"],
+"五":["wǔ","пять"],"六":["liù","шесть"],"七":["qī","семь"],"八":["bā","восемь"],
+"九":["jiǔ","девять"],"十":["shí","десять"],"十一":["shíyī","одиннадцать"],
+"几":["jǐ","сколько"],"多少":["duōshao","сколько"],"什么":["shénme","что"],
+"哪":["nǎ","какой"],"哪儿":["nǎr","где"],"这":["zhè","это"],"那":["nà","то"],
+"谁":["shéi","кто"],"怎么":["zěnme","как"],"怎么样":["zěnmeyàng","как (о состоянии)"],
+"吗":["ma","вопросит. частица"],"呢":["ne","вопросит. частица"],"了":["le","частица завершённости"],
+"但是":["dànshì","но"],"因为":["yīnwèi","потому что"],"所以":["suǒyǐ","поэтому"],
+"还是":["háishi","или"],"如果":["rúguǒ","если"]
+};
+
+/* ---------------- ТЕКСТ ---------------- */
+const CHAPTERS = [
+{
+  title:"第一章 · 我的一家",
+  subtitle:"Глава 1 · Моя семья",
+  sentences:[
+    {zh:"我家有四个人：爸爸、妈妈、姐姐和我。", ru:"В моей семье четыре человека: папа, мама, старшая сестра и я."},
+    {zh:"我们住在中国北京。", ru:"Мы живём в Пекине, Китай."},
+    {zh:"爸爸是医生，他工作很忙。", ru:"Папа — врач, он очень занят на работе."},
+    {zh:"妈妈是老师，她在学校工作。", ru:"Мама — учительница, она работает в школе."},
+    {zh:"姐姐是大学生。", ru:"Старшая сестра — студентка."},
+    {zh:"我是学生，我学习汉语。", ru:"Я ученик, я учу китайский язык."},
+    {zh:"我们家有一只小猫。", ru:"У нас дома есть маленький кот."},
+    {zh:"它叫小白。", ru:"Его зовут Сяобай."},
+    {zh:"小白很喜欢睡觉，也很喜欢喝水。", ru:"Сяобай очень любит спать и очень любит пить воду."},
+    {zh:"今天天气很好，不冷也不热。", ru:"Сегодня хорошая погода: не холодно и не жарко."},
+    {zh:"下午，我们一起去饭馆吃饭。", ru:"Днём мы вместе идём в ресторан поесть."},
+    {zh:"饭馆的菜很好吃，我们都很高兴。", ru:"Блюда в ресторане очень вкусные, мы все очень довольны."}
+  ]
+},
+{
+  title:"第二章 · 在学校",
+  subtitle:"Глава 2 · В школе",
+  sentences:[
+    {zh:"今天星期一。", ru:"Сегодня понедельник."},
+    {zh:"早上八点，我去学校。", ru:"В восемь утра я иду в школу."},
+    {zh:"我的老师是中国人。", ru:"Моя учительница — китаянка."},
+    {zh:"她问我们：“你们好吗？”", ru:"Она спрашивает нас: «Как вы?»"},
+    {zh:"我们说：“我们很好，谢谢老师！”", ru:"Мы говорим: «У нас всё хорошо, спасибо, учитель!»"},
+    {zh:"我有一个好朋友，他叫大卫。", ru:"У меня есть хороший друг, его зовут Давид."},
+    {zh:"大卫是美国人，他也学习汉语。", ru:"Давид — американец, он тоже учит китайский."},
+    {zh:"中午，我们一起吃米饭和面条。", ru:"В полдень мы вместе едим рис и лапшу."},
+    {zh:"下午三点，我们回家。", ru:"В три часа дня мы идём домой."},
+    {zh:"今天我很累，但是我很高兴。", ru:"Сегодня я очень устал, но я очень рад."}
+  ]
+},
+{
+  title:"第三章 · 在商店",
+  subtitle:"Глава 3 · В магазине",
+  sentences:[
+    {zh:"星期六，我和妈妈去商店。", ru:"В субботу мы с мамой идём в магазин."},
+    {zh:"商店里有很多东西。", ru:"В магазине много разных вещей."},
+    {zh:"妈妈想买水果，我们买了三个苹果。", ru:"Мама хочет купить фрукты, мы купили три яблока."},
+    {zh:"苹果很好吃，也很便宜。", ru:"Яблоки очень вкусные и очень дешёвые."},
+    {zh:"我看见一件衣服，很漂亮，但是很贵。", ru:"Я увидела одну вещь, очень красивую, но очень дорогую."},
+    {zh:"妈妈说：“我们不要买，太贵了。”", ru:"Мама говорит: «Не будем покупать, слишком дорого»."},
+    {zh:"我说：“好的，没关系。”", ru:"Я говорю: «Хорошо, ничего страшного»."},
+    {zh:"下午五点，我们回家。", ru:"В пять часов дня мы идём домой."},
+    {zh:"晚上，我们在家看电视。", ru:"Вечером мы дома смотрим телевизор."},
+    {zh:"十一点，我睡觉。", ru:"В одиннадцать часов я ложусь спать."}
+  ]
+}
+];
+
+/* ---------------- РАЗБОР НА СЛОВА ---------------- */
+const MAXLEN = 5;
+
+function segment(zh){
+  const out = [];
+  let i = 0;
+  while (i < zh.length){
+    let done = false;
+    for (let len = Math.min(MAXLEN, zh.length - i); len >= 1; len--){
+      const w = zh.slice(i, i + len);
+      if (DICT[w]){
+        out.push({t:w, d:DICT[w], word:true});
+        i += len; done = true; break;
+      }
+    }
+    if (!done){ out.push({t:zh[i], word:false}); i++; }
+  }
+  return out;
+}
+
+/* ---------------- ОТРИСОВКА ---------------- */
+const app = document.getElementById('app');
+const sBig = document.getElementById('sBig');
+const sPy  = document.getElementById('sPy');
+const sTr  = document.getElementById('sTr');
+const sSpeak = document.getElementById('sSpeak');
+
+let activeEl = null;
+let activeWord = null;
+
+function showWord(w, d, el){
+  if (activeEl) activeEl.classList.remove('active');
+  el.classList.add('active');
+  activeEl = el;
+  activeWord = w;
+  sBig.textContent = w;
+  sPy.textContent = d[0];
+  sTr.textContent = d[1];
+  sSpeak.style.display = 'block';
+}
+
+function speak(text){
+  if (!window.speechSynthesis || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = 0.75;
+  speechSynthesis.speak(u);
+}
+
+sSpeak.addEventListener('click', () => speak(activeWord));
+
+function renderSentence(s){
+  const wrap = document.createElement('div');
+  wrap.className = 'sentence';
+
+  const zh = document.createElement('div');
+  zh.className = 'zh';
+
+  segment(s.zh).forEach(p => {
+    const sp = document.createElement('span');
+    if (p.word){
+      sp.className = 'w';
+      sp.textContent = p.t;
+      sp.addEventListener('click', e => {
+        e.stopPropagation();
+        showWord(p.t, p.d, sp);
+      });
+    } else {
+      sp.className = 'p';
+      sp.textContent = p.t;
+    }
+    zh.appendChild(sp);
+  });
+
+  const ru = document.createElement('div');
+  ru.className = 'ru';
+  ru.textContent = s.ru;
+
+  wrap.appendChild(zh);
+  wrap.appendChild(ru);
+  return wrap;
+}
+
+const seen = new Map();
+
+CHAPTERS.forEach(ch => {
+  const sec = document.createElement('section');
+  sec.className = 'chapter';
+
+  const h2 = document.createElement('h2');
+  h2.textContent = ch.title;
+  const small = document.createElement('small');
+  small.textContent = ch.subtitle;
+  h2.appendChild(small);
+  sec.appendChild(h2);
+
+  ch.sentences.forEach(s => {
+    segment(s.zh).forEach(p => {
+      if (p.word && !seen.has(p.t)) seen.set(p.t, p.d);
+    });
+    sec.appendChild(renderSentence(s));
+  });
+
+  app.appendChild(sec);
+});
+
+/* ---------------- СЛОВАРЬ В КОНЦЕ ---------------- */
+const vocab = document.createElement('details');
+vocab.className = 'vocab';
+const summ = document.createElement('summary');
+summ.textContent = 'Слова из текста (' + seen.size + ')';
+vocab.appendChild(summ);
+
+const grid = document.createElement('div');
+grid.className = 'vgrid';
+seen.forEach((d, w) => {
+  const it = document.createElement('div');
+  it.className = 'vitem';
+  it.innerHTML = '<div class="vz">' + w + '</div>' +
+                 '<div class="vp">' + d[0] + '</div>' +
+                 '<div class="vr">' + d[1] + '</div>';
+  it.addEventListener('click', () => {
+    sBig.textContent = w; sPy.textContent = d[0]; sTr.textContent = d[1];
+    activeWord = w; sSpeak.style.display = 'block';
+    window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+  });
+  grid.appendChild(it);
+});
+vocab.appendChild(grid);
+app.appendChild(vocab);
+
+/* ---------------- КНОПКИ ---------------- */
+const btnRu = document.getElementById('btnRu');
+btnRu.addEventListener('click', () => {
+  document.body.classList.toggle('show-ru');
+  btnRu.classList.toggle('on');
+});
+
+let fs = 30;
+const root = document.documentElement;
+document.getElementById('btnPlus').addEventListener('click', () => {
+  fs = Math.min(48, fs + 2);
+  root.style.setProperty('--fs', fs + 'px');
+});
+document.getElementById('btnMinus').addEventListener('click', () => {
+  fs = Math.max(20, fs - 2);
+  root.style.setProperty('--fs', fs + 'px');
+});
+</script>
+</body>
+</html>
