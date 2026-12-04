@@ -390,4 +390,81 @@ function renderSentence(s){
   const wrap = document.createElement('div');
   wrap.className = 'sentence';
   const zh = document.createElement('div');
-  zh.className
+  zh.className = 'zh';
+  segment(s.zh).forEach(p => {
+    const sp = document.createElement('span');
+    if (p.word){
+      sp.className = 'w';
+      sp.textContent = p.t;
+      sp.addEventListener('click', e => { e.stopPropagation(); showWord(p.t, p.d, sp); });
+    } else {
+      sp.className = 'p';
+      sp.textContent = p.t;
+    }
+    zh.appendChild(sp);
+  });
+  const ru = document.createElement('div');
+  ru.className = 'ru';
+  ru.textContent = s.ru;
+  wrap.appendChild(zh);
+  wrap.appendChild(ru);
+  return wrap;
+}
+
+CHAPTERS.forEach(ch => {
+  const sec = document.createElement('section');
+  sec.className = 'chapter';
+  const h2 = document.createElement('h2');
+  h2.textContent = ch.title;
+  const small = document.createElement('small');
+  small.textContent = ch.subtitle;
+  h2.appendChild(small);
+  sec.appendChild(h2);
+  ch.sentences.forEach(s => sec.appendChild(renderSentence(s)));
+  app.appendChild(sec);
+});
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.w') && !e.target.closest('#sheet') && !e.target.closest('.flashcard')) {
+    sheet.classList.remove('active');
+    if(activeEl) activeEl.classList.remove('active');
+  }
+});
+
+// Переключение вкладок
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  
+  if (tabName === 'reading') {
+    document.querySelectorAll('.tab-btn')[0].classList.add('active');
+    document.getElementById('page-reading').classList.add('active');
+  } else {
+    document.querySelectorAll('.tab-btn')[1].classList.add('active');
+    document.getElementById('page-cards').classList.add('active');
+    shuffleDeck(); // Перемешиваем при каждом входе
+  }
+}
+
+// Настройки
+const btnRu = document.getElementById('btnRu');
+btnRu.addEventListener('click', () => {
+  document.body.classList.toggle('show-ru');
+  btnRu.classList.toggle('on');
+});
+let fs = 30;
+const root = document.documentElement;
+document.getElementById('btnPlus').addEventListener('click', () => {
+  fs = Math.min(48, fs + 2);
+  root.style.setProperty('--fs', fs + 'px');
+});
+document.getElementById('btnMinus').addEventListener('click', () => {
+  fs = Math.max(20, fs - 2);
+  root.style.setProperty('--fs', fs + 'px');
+});
+
+// Инициализация
+shuffleDeck();
+</script>
+</body>
+</html>
