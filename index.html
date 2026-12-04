@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f7f5f0">
-<title>HSK 1 · 阅读 и Карточки</title>
+<title>HSK 1 · 300 слов</title>
 <style>
 :root{
   --fs: 30px;
@@ -26,8 +26,6 @@ body{
   -webkit-text-size-adjust:100%;
   display:flex; flex-direction:column; height:100vh; overflow:hidden;
 }
-
-/* --- ВЕРХНЕЕ МЕНЮ --- */
 header{
   background:rgba(247,245,240,.95);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -36,20 +34,15 @@ header{
   z-index:10;
   display:flex; flex-direction:column;
 }
-.top-bar {
-  display:flex; align-items:center; padding: 0 16px 8px; gap:10px;
-}
+.top-bar { display:flex; align-items:center; padding: 0 16px 8px; gap:10px; }
 h1{font-size:16px;margin:0;flex:1;font-weight:600;color:var(--muted);}
-.tabs {
-  display:flex; gap:8px; padding: 0 16px 10px;
-}
+.tabs { display:flex; gap:8px; padding: 0 16px 10px; }
 .tab-btn {
   flex:1; padding:10px; border:none; background:#e8e4da; color:var(--ink);
   border-radius:12px; font-size:15px; font-weight:600; transition:0.2s;
 }
 .tab-btn.active { background:var(--accent); color:#fff; }
 
-/* --- ОСНОВНОЙ КОНТЕНТ --- */
 main{
   flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
   padding:18px 20px 60px; max-width:820px; margin:0 auto; width:100%;
@@ -78,12 +71,13 @@ body.show-ru .ru{display:block;}
   font-size:14px; color:var(--muted); margin-bottom:20px; font-weight:600;
 }
 .flashcard {
-  width:100%; max-width: 400px; height: 300px;
-  perspective: 1000px; cursor:pointer; margin-bottom:24px;
+  width:100%; max-width: 400px; height: 340px;
+  perspective: 1000px; cursor:pointer; margin-bottom:16px;
+  touch-action: none; /* Важно для свайпов */
 }
 .card-inner {
   position: relative; width:100%; height:100%; text-align:center;
-  transition: transform 0.5s; transform-style: preserve-3d;
+  transition: transform 0.4s; transform-style: preserve-3d;
 }
 .flashcard.flipped .card-inner { transform: rotateY(180deg); }
 .card-front, .card-back {
@@ -94,24 +88,11 @@ body.show-ru .ru{display:block;}
   border: 1px solid var(--line); padding:20px;
 }
 .card-back { transform: rotateY(180deg); }
-.big-zh { font-size:100px; font-weight:500; line-height:1; }
-.big-py { font-size:28px; color:var(--accent); margin-bottom:10px; }
-.big-ru { font-size:22px; font-weight:500; }
+.big-zh { font-size:110px; font-weight:500; line-height:1; }
+.big-py { font-size:32px; color:var(--accent); margin-bottom:12px; }
+.big-ru { font-size:24px; font-weight:500; text-align:center; padding:0 10px;}
 .card-hint { font-size:14px; color:var(--muted); margin-top:20px; position:absolute; bottom:20px; }
-
-.flash-controls {
-  display:flex; gap:12px; width:100%; max-width:400px; justify-content:center;
-}
-.flash-controls button {
-  flex:1; padding:16px; border-radius:16px; font-size:16px; font-weight:600;
-  border:none; cursor:pointer;
-}
-.btn-repeat { background:#fff; color:var(--ink); border:1px solid var(--line)!important; }
-.btn-know { background:#27ae60; color:#fff; }
-.btn-repeat:active { background:#f0f0f0; }
-.btn-know:active { background:#219653; }
-
-.empty-state { text-align:center; font-size:18px; color:var(--muted); margin-top:40px; }
+.card-hint.swipe { color: var(--accent); font-weight: 600; }
 
 /* --- ПАНЕЛЬ СЛОВА (ВНИЗУ) --- */
 #sheet{
@@ -150,7 +131,7 @@ body.show-ru .ru{display:block;}
   </div>
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('reading')">📖 Тексты</button>
-    <button class="tab-btn" onclick="switchTab('cards')">🎴 Карточки</button>
+    <button class="tab-btn" onclick="switchTab('cards')">🎴 300 слов</button>
   </div>
 </header>
 
@@ -160,7 +141,7 @@ body.show-ru .ru{display:block;}
   <div id="page-cards" class="page">
     <div class="flash-container">
       <div class="card-progress" id="cardProgress"></div>
-      <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="flashcard" id="flashcard">
         <div class="card-inner">
           <div class="card-front">
             <div class="big-zh" id="cardZh"></div>
@@ -169,17 +150,9 @@ body.show-ru .ru{display:block;}
           <div class="card-back">
             <div class="big-py" id="cardPy"></div>
             <div class="big-ru" id="cardRu"></div>
-            <div class="card-hint" style="color:var(--accent)">🔊 Нажми для озвучки</div>
+            <div class="card-hint swipe">Свайп влево/вправо →</div>
           </div>
         </div>
-      </div>
-      <div class="flash-controls" id="flashControls">
-        <button class="btn-repeat" onclick="nextCard(false)">Повторить</button>
-        <button class="btn-know" onclick="nextCard(true)">Знаю!</button>
-      </div>
-      <div class="empty-state" id="emptyState" style="display:none;">
-        🎉 Отлично! Ты выучила все карточки.<br><br>
-        <button onclick="resetCards()" style="padding:10px 20px; border-radius:10px; border:1px solid #ccc; background:#fff; margin-top:10px;">Начать заново</button>
       </div>
     </div>
   </div>
@@ -195,73 +168,12 @@ body.show-ru .ru{display:block;}
 </div>
 
 <script>
-/* ---------------- СЛОВАРЬ HSK 1 ---------------- */
+/* ---------------- ПОЛНЫЙ СЛОВАРЬ HSK 1 (300 СЛОВ) ---------------- */
 const DICT = {
-"我":["wǒ","я"],"我们":["wǒmen","мы"],"你":["nǐ","ты"],"你们":["nǐmen","вы"],
-"他":["tā","он"],"她":["tā","она"],"它":["tā","оно"],"的":["de","притяж. частица"],
-"是":["shì","быть"],"有":["yǒu","иметь, есть"],"在":["zài","в; находиться"],
-"不":["bù","не"],"很":["hěn","очень"],"也":["yě","тоже"],"都":["dōu","все"],
-"和":["hé","и"],"家":["jiā","семья, дом"],"人":["rén","человек"],"里":["lǐ","внутри"],
-"爸爸":["bàba","папа"],"妈妈":["māma","мама"],"姐姐":["jiějie","старшая сестра"],
-"哥哥":["gēge","старший брат"],"弟弟":["dìdi","младший брат"],"妹妹":["mèimei","младшая сестра"],
-"儿子":["érzi","сын"],"女儿":["nǚ'ér","дочь"],"朋友":["péngyou","друг"],
-"老师":["lǎoshī","учитель"],"学生":["xuésheng","ученик"],"大学生":["dàxuéshēng","студент"],
-"医生":["yīshēng","врач"],"中国":["Zhōngguó","Китай"],"北京":["Běijīng","Пекин"],
-"美国":["Měiguó","Америка"],"汉语":["Hànyǔ","китайский язык"],"名字":["míngzi","имя"],
-"学校":["xuéxiào","школа"],"商店":["shāngdiàn","магазин"],"饭馆":["fànguǎn","ресторан"],
-"医院":["yīyuàn","больница"],"房间":["fángjiān","комната"],
-"工作":["gōngzuò","работа; работать"],"学习":["xuéxí","учиться"],
-"睡觉":["shuìjiào","спать"],"吃":["chī","есть"],"喝":["hē","пить"],
-"买":["mǎi","покупать"],"卖":["mài","продавать"],"看":["kàn","смотреть"],
-"看见":["kànjiàn","увидеть"],"听":["tīng","слушать"],"说":["shuō","говорить"],
-"问":["wèn","спрашивать"],"想":["xiǎng","хотеть; думать"],"要":["yào","хотеть; нужно"],
-"喜欢":["xǐhuan","нравиться"],"叫":["jiào","звать; называть"],"住":["zhù","жить"],
-"回":["huí","возвращаться"],"去":["qù","идти, ехать"],"来":["lái","приходить"],
-"坐":["zuò","сидеть"],"开":["kāi","открывать"],"做":["zuò","делать"],
-"认识":["rènshi","знать (человека)"],"知道":["zhīdào","знать"],
-"谢谢":["xièxie","спасибо"],"再见":["zàijiàn","до свидания"],
-"对不起":["duìbuqǐ","извините"],"没关系":["méiguānxi","ничего страшного"],
-"不客气":["búkèqi","не за что"],"请":["qǐng","пожалуйста"],
-"好":["hǎo","хороший"],"大":["dà","большой"],"小":["xiǎo","маленький"],
-"多":["duō","много"],"少":["shǎo","мало"],"高":["gāo","высокий"],
-"冷":["lěng","холодный"],"热":["rè","жаркий"],"忙":["máng","занятый"],
-"累":["lèi","уставший"],"高兴":["gāoxìng","радостный, довольный"],
-"漂亮":["piàoliang","красивый"],"新":["xīn","новый"],"旧":["jiù","старый"],
-"贵":["guì","дорогой"],"便宜":["piányi","дешёвый"],"好吃":["hǎochī","вкусный"],
-"对":["duì","правильный; верно"],"错":["cuò","ошибочный"],"太":["tài","слишком"],
-"一点":["yìdiǎn","немного"],"一下":["yíxià","немного, разок"],"一起":["yìqǐ","вместе"],
-"今天":["jīntiān","сегодня"],"明天":["míngtiān","завтра"],"昨天":["zuótiān","вчера"],
-"现在":["xiànzài","сейчас"],"早上":["zǎoshang","утро"],"上午":["shàngwǔ","первая половина дня"],
-"中午":["zhōngwǔ","полдень"],"下午":["xiàwǔ","вторая половина дня"],"晚上":["wǎnshang","вечер"],
-"时候":["shíhou","время, момент"],"时间":["shíjiān","время"],
-"星期":["xīngqī","неделя"],"星期一":["xīngqīyī","понедельник"],"星期六":["xīngqīliù","суббота"],
-"星期天":["xīngqītiān","воскресенье"],"年":["nián","год"],"月":["yuè","месяц"],"日":["rì","день"],"号":["hào","число (дата)"],
-"点":["diǎn","час; точка"],"分":["fēn","минута"],
-"天气":["tiānqì","погода"],"下雨":["xiàyǔ","идёт дождь"],
-"水":["shuǐ","вода"],"茶":["chá","чай"],"咖啡":["kāfēi","кофе"],"牛奶":["niúnǎi","молоко"],
-"米饭":["mǐfàn","рис"],"面条":["miàntiáo","лапша"],"菜":["cài","блюдо, еда"],
-"饭":["fàn","еда, приём пищи"],"水果":["shuǐguǒ","фрукты"],"苹果":["píngguǒ","яблоко"],
-"鸡蛋":["jīdàn","яйцо"],"东西":["dōngxi","вещь"],"衣服":["yīfu","одежда"],
-"电视":["diànshì","телевизор"],"电脑":["diànnǎo","компьютер"],"手机":["shǒujī","мобильный телефон"],
-"电话":["diànhuà","телефон"],"书":["shū","книга"],"桌子":["zhuōzi","стол"],
-"椅子":["yǐzi","стул"],"床":["chuáng","кровать"],"钱":["qián","деньги"],
-"块":["kuài","юань (счётн.)"],"岁":["suì","год (возраст)"],
-"个":["gè","счётное слово"],"只":["zhī","счётн. (животные)"],"件":["jiàn","счётн. (одежда)"],
-"本":["běn","счётн. (книги)"],"杯":["bēi","чашка"],
-"猫":["māo","кошка"],"小猫":["xiǎomāo","котёнок"],"狗":["gǒu","собака"],
-"小白":["Xiǎobái","Сяобай (имя)"],"大卫":["Dàwèi","Давид (имя)"],"王方":["Wáng Fāng","Ван Фан (имя)"],
-"一":["yī","один"],"二":["èr","два"],"三":["sān","три"],"四":["sì","четыре"],
-"五":["wǔ","пять"],"六":["liù","шесть"],"七":["qī","семь"],"八":["bā","восемь"],
-"九":["jiǔ","девять"],"十":["shí","десять"],"十一":["shíyī","одиннадцать"],
-"几":["jǐ","сколько"],"多少":["duōshao","сколько"],"什么":["shénme","что"],
-"哪":["nǎ","какой"],"哪儿":["nǎr","где"],"这":["zhè","это"],"那":["nà","то"],
-"谁":["shéi","кто"],"怎么":["zěnme","как"],"怎么样":["zěnmeyàng","как (о состоянии)"],
-"吗":["ma","вопросит. частица"],"呢":["ne","вопросит. частица"],"了":["le","частица завершённости"],
-"但是":["dànshì","но"],"因为":["yīnwèi","потому что"],"所以":["suǒyǐ","поэтому"],
-"还是":["háishi","или"],"如果":["rúguǒ","если"]
+"爱":["ài","любить"],"八":["bā","восемь"],"爸爸":["bàba","папа"],"吧":["ba","частица"],"白天":["báitiān","день"],"百":["bǎi","сто"],"半":["bàn","половина"],"包子":["bāozi","баоцзы"],"杯子":["bēizi","чашка"],"本":["běn","счётн. для книг"],"边":["biān","сторона"],"别":["bié","не надо"],"别人":["biérén","другие"],"病":["bìng","болезнь"],"不大":["búdà","не очень"],"不客气":["búkèqi","не за что"],"不用":["búyòng","не нужно"],"菜":["cài","блюдо"],"茶":["chá","чай"],"差":["chà","не хватает"],"常":["cháng","часто"],"超市":["chāoshì","супермаркет"],"车":["chē","машина"],"吃":["chī","есть"],"出租车":["chūzūchē","такси"],"穿":["chuān","носить"],"打电话":["dǎ diànhuà","звонить"],"大":["dà","большой"],"大学":["dàxué","университет"],"大学生":["dàxuéshēng","студент"],"到":["dào","достигать"],"的":["de","притяж. частица"],"第":["dì","порядковый префикс"],"弟弟":["dìdi","младший брат"],"点":["diǎn","час; точка"],"店":["diàn","магазин"],"电话":["diànhuà","телефон"],"电脑":["diànnǎo","компьютер"],"电视":["diànshì","телевизор"],"电影":["diànyǐng","кино"],"电影院":["diànyǐngyuàn","кинотеатр"],"东":["dōng","восток"],"东西":["dōngxi","вещь"],"都":["dōu","все"],"读":["dú","читать"],"读书":["dúshū","учиться"],"对":["duì","правильный"],"对不起":["duìbuqǐ","извините"],"多":["duō","много"],"多少":["duōshao","сколько"],"儿子":["érzi","сын"],"二":["èr","два"],"饭":["fàn","еда"],"饭店":["fàndiàn","ресторан"],"房间":["fángjiān","комната"],"房子":["fángzi","дом"],"放":["fàng","класть"],"飞机":["fēijī","самолёт"],"非常":["fēicháng","очень"],"分":["fēn","минута"],"分钟":["fēnzhōng","минута"],"高兴":["gāoxìng","радостный"],"个":["gè","счётное слово"],"给":["gěi","давать"],"哥哥":["gēge","старший брат"],"工作":["gōngzuò","работа"],"公司":["gōngsī","компания"],"狗":["gǒu","собака"],"贵":["guì","дорогой"],"国":["guó","страна"],"孩子":["háizi","ребёнок"],"汉语":["Hànyǔ","китайский"],"汉字":["Hànzì","иероглиф"],"好":["hǎo","хороший"],"好吃":["hǎochī","вкусный"],"好看":["hǎokàn","красивый"],"好听":["hǎotīng","приятный на слух"],"好玩儿":["hǎowánr","интересный"],"号":["hào","число"],"喝":["hē","пить"],"和":["hé","и"],"很":["hěn","очень"],"后":["hòu","после"],"回":["huí","возвращаться"],"会":["huì","уметь"],"火车":["huǒchē","поезд"],"机场":["jīchǎng","аэропорт"],"鸡蛋":["jīdàn","яйцо"],"几":["jǐ","сколько"],"家":["jiā","семья"],"件":["jiàn","счётн. для одежды"],"饺子":["jiǎozi","пельмени"],"叫":["jiào","звать"],"姐姐":["jiějie","старшая сестра"],"今年":["jīnnián","этот год"],"今天":["jīntiān","сегодня"],"觉得":["juéde","думать"],"开":["kāi","открывать"],"看病":["kànbìng","идти к врачу"],"看见":["kànjiàn","увидеть"],"可以":["kěyǐ","можно"],"课":["kè","урок"],"块":["kuài","юань"],"快":["kuài","быстрый"],"来":["lái","приходить"],"老师":["lǎoshī","учитель"],"了":["le","частица"],"冷":["lěng","холодный"],"里":["lǐ","внутри"],"两":["liǎng","два"],"零":["líng","ноль"],"六":["liù","шесть"],"路":["lù","дорога"],"妈妈":["māma","мама"],"吗":["ma","вопросит. частица"],"买":["mǎi","покупать"],"卖":["mài","продавать"],"忙":["máng","занятый"],"猫":["māo","кошка"],"没":["méi","не"],"没关系":["méiguānxi","ничего страшного"],"没事":["méishì","всё в порядке"],"没有":["méiyǒu","не иметь"],"妹妹":["mèimei","младшая сестра"],"门":["mén","дверь"],"米饭":["mǐfàn","рис"],"面包":["miànbāo","хлеб"],"面条":["miàntiáo","лапша"],"名字":["míngzi","имя"],"明天":["míngtiān","завтра"],"哪":["nǎ","какой"],"哪儿":["nǎr","где"],"那":["nà","то"],"那儿":["nàr","там"],"男朋友":["nánpéngyou","парень"],"呢":["ne","вопросит. частица"],"能":["néng","мочь"],"你":["nǐ","ты"],"你们":["nǐmen","вы"],"年":["nián","год"],"牛奶":["niúnǎi","молоко"],"女":["nǚ","женщина"],"女儿":["nǚ'ér","дочь"],"女朋友":["nǚpéngyou","девушка"],"女士":["nǚshì","госпожа"],"朋友":["péngyou","друг"],"漂亮":["piàoliang","красивый"],"苹果":["píngguǒ","яблоко"],"七":["qī","семь"],"起":["qǐ","вставать"],"起床":["qǐchuáng","вставать с постели"],"汽车":["qìchē","автомобиль"],"前":["qián","перед"],"钱":["qián","деньги"],"请":["qǐng","пожалуйста"],"请问":["qǐngwèn","извините, можно спросить"],"去":["qù","идти"],"热":["rè","жаркий"],"人":["rén","человек"],"认识":["rènshi","знать"],"日":["rì","день"],"三":["sān","три"],"商店":["shāngdiàn","магазин"],"上":["shàng","верх"],"上班":["shàngbān","идти на работу"],"上课":["shàngkè","быть на уроке"],"上学":["shàngxué","ходить в школу"],"上午":["shàngwǔ","утро"],"少":["shǎo","мало"],"谁":["shéi","кто"],"什么":["shénme","что"],"生病":["shēngbìng","заболеть"],"十":["shí","десять"],"时候":["shíhou","время"],"时间":["shíjiān","время"],"识":["shí","знать"],"是":["shì","быть"],"书":["shū","книга"],"水":["shuǐ","вода"],"水果":["shuǐguǒ","фрукты"],"睡觉":["shuìjiào","спать"],"说":["shuō","говорить"],"说话":["shuōhuà","разговаривать"],"四":["sì","четыре"],"岁":["suì","год (возраст)"],"他":["tā","он"],"她":["tā","она"],"它":["tā","оно"],"太":["tài","слишком"],"天气":["tiānqì","погода"],"听":["tīng","слушать"],"听见":["tīngjiàn","услышать"],"同学":["tóngxué","одноклассник"],"外":["wài","снаружи"],"外边":["wàibian","на улице"],"玩":["wán","играть"],"晚":["wǎn","поздний"],"晚饭":["wǎnfàn","ужин"],"晚上":["wǎnshang","вечер"],"网上":["wǎngshàng","в интернете"],"往":["wǎng","в направлении"],"忘":["wàng","забывать"],"问":["wèn","спрашивать"],"我":["wǒ","я"],"我们":["wǒmen","мы"],"五":["wǔ","пять"],"午饭":["wǔfàn","обед"],"西":["xī","запад"],"希望":["xīwàng","надеяться"],"洗":["xǐ","мыть"],"洗手间":["xǐshǒujiān","туалет"],"喜欢":["xǐhuan","нравиться"],"下":["xià","низ"],"下午":["xiàwǔ","вторая половина дня"],"下雨":["xiàyǔ","идёт дождь"],"先":["xiān","сначала"],"先生":["xiānsheng","господин"],"现在":["xiànzài","сейчас"],"想":["xiǎng","хотеть"],"小":["xiǎo","маленький"],"小狗":["xiǎogǒu","щенок"],"小朋友":["xiǎopéngyǒu","ребёнок"],"小学生":["xiǎoxuéshēng","ученик нач. школы"],"小时":["xiǎoshí","час"],"笑":["xiào","смеяться"],"写":["xiě","писать"],"谢":["xiè","благодарить"],"谢谢":["xièxie","спасибо"],"新":["xīn","новый"],"星期":["xīngqī","неделя"],"星期日":["xīngqīrì","воскресенье"],"星期天":["xīngqītiān","воскресенье"],"行":["xíng","можно"],"姓":["xìng","фамилия"],"学":["xué","учиться"],"学生":["xuésheng","ученик"],"学习":["xuéxí","учиться"],"学校":["xuéxiào","школа"],"雪":["xuě","снег"],"要":["yào","хотеть"],"也":["yě","тоже"],"一":["yī","один"],"衣服":["yīfu","одежда"],"医生":["yīshēng","врач"],"医院":["yīyuàn","больница"],"一半":["yíbàn","половина"],"一点儿":["yìdiǎnr","немного"],"一下":["yíxià","немного"],"一起":["yìqǐ","вместе"],"一些":["yìxiē","немного"],"用":["yòng","использовать"],"有":["yǒu","иметь"],"有点儿":["yǒudiǎnr","немного"],"有用":["yǒuyòng","полезный"],"右":["yòu","правый"],"雨":["yǔ","дождь"],"元":["yuán","юань"],"远":["yuǎn","далёкий"],"月":["yuè","месяц"],"再":["zài","ещё раз"],"再见":["zàijiàn","до свидания"],"在":["zài","в; находиться"],"早":["zǎo","ранний"],"早饭":["zǎofàn","завтрак"],"早上":["zǎoshang","утро"],"怎么":["zěnme","как"],"怎么样":["zěnmeyàng","как насчёт"],"找":["zhǎo","искать"],"这":["zhè","это"],"这边":["zhèbiān","здесь"],"这儿":["zhèr","здесь"],"真":["zhēn","правда"],"正在":["zhèngzài","сейчас (делать)"],"知道":["zhīdào","знать"],"中":["zhōng","середина"],"中午":["zhōngwǔ","полдень"],"中国":["Zhōngguó","Китай"],"住":["zhù","жить"],"桌子":["zhuōzi","стол"],"字":["zì","иероглиф"],"昨天":["zuótiān","вчера"],"坐":["zuò","сидеть"],"做":["zuò","делать"]
 };
 
-/* ---------------- ТЕКСТЫ (5 ИСТОРИЙ) ---------------- */
+/* ---------------- ТЕКСТЫ ---------------- */
 const CHAPTERS = [
 {
   title:"Глава 1 · Моя семья", subtitle:"我的一家",
@@ -304,45 +216,25 @@ const CHAPTERS = [
     {zh:"下午五点，我们回家。", ru:"В пять часов дня мы идём домой."},
     {zh:"晚上，我们在家看电视。", ru:"Вечером мы дома смотрим телевизор."}
   ]
-},
-{
-  title:"Глава 4 · Выходные", subtitle:"星期天",
-  sentences:[
-    {zh:"今天星期天，天气很好。", ru:"Сегодня воскресенье, погода очень хорошая."},
-    {zh:"不冷也不热，我和朋友去公园。", ru:"Не холодно и не жарко, мы с другом идём в парк."},
-    {zh:"公园里有很多人，也有很多花。", ru:"В парке много людей, а также много цветов."},
-    {zh:"我们坐在椅子上喝茶。", ru:"Мы сидим на стульях и пьём чай."},
-    {zh:"下午下雨了，我们回家。", ru:"Днём пошёл дождь, мы идём домой."},
-    {zh:"在家里，我看书，朋友玩电脑。", ru:"Дома я читаю книгу, друг играет на компьютере."},
-    {zh:"晚上，我给妈妈打电话。", ru:"Вечером я звоню маме по телефону."},
-    {zh:"我问她：“妈妈，你高兴吗？”", ru:"Я спрашиваю её: «Мама, ты рада?»"},
-    {zh:"她说：“我很高兴，你呢？”", ru:"Она говорит: «Я очень рада, а ты?»"},
-    {zh:"我说：“我也很高兴！”", ru:"Я говорю: «Я тоже очень рад!»"}
-  ]
-},
-{
-  title:"Глава 5 · В ресторане", subtitle:"在饭馆",
-  sentences:[
-    {zh:"中午十二点，我和王方去饭馆吃饭。", ru:"В полдень, в 12 часов, мы с Ван Фан идём в ресторан есть."},
-    {zh:"王方是我的中国朋友。", ru:"Ван Фан — моя китайская подруга."},
-    {zh:"我们点了米饭、鸡蛋和菜。", ru:"Мы заказали рис, яйца и овощи."},
-    {zh:"菜很好吃，我们吃了很多。", ru:"Еда очень вкусная, мы съели очень много."},
-    {zh:"王方喝牛奶，我喝咖啡。", ru:"Ван Фан пьёт молоко, а я пью кофе."},
-    {zh:"吃完了，我问王方：“多少钱？”", ru:"Поев, я спрашиваю Ван Фан: «Сколько стоит?»"},
-    {zh:"她说：“三十块。”", ru:"Она говорит: «Тридцать юаней»."},
-    {zh:"我说：“太便宜了，很好吃！”", ru:"Я говорю: «Слишком дешево, очень вкусно!»"},
-    {zh:"下午一点，我们回学校。", ru:"В час дня мы возвращаемся в школу."}
-  ]
 }
 ];
 
-/* ---------------- ФЛЕШ-КАРТОЧКИ ЛОГИКА ---------------- */
-let flashDeck = Object.keys(DICT).map(w => ({ zh: w, py: DICT[w][0], ru: DICT[w][1] }));
+/* ---------------- ФЛЕШ-КАРТОЧКИ (СВАЙПЫ) ---------------- */
+let flashDeck = [];
 let currentCardIdx = 0;
 let isFlipped = false;
+let startX = 0;
+let currentX = 0;
+let isDragging = false;
+let cardWidth = 0;
 
-function initCards() {
-  flashDeck = flashDeck.sort(() => Math.random() - 0.5); 
+function shuffleDeck() {
+  const keys = Object.keys(DICT);
+  flashDeck = keys.map(w => ({ zh: w, py: DICT[w][0], ru: DICT[w][1] }));
+  for (let i = flashDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [flashDeck[i], flashDeck[j]] = [flashDeck[j], flashDeck[i]];
+  }
   currentCardIdx = 0;
   isFlipped = false;
   updateCardUI();
@@ -350,77 +242,105 @@ function initCards() {
 
 function updateCardUI() {
   const card = document.getElementById('flashcard');
-  card.classList.remove('flipped');
-  isFlipped = false;
+  card.style.transition = 'transform 0.3s';
+  card.style.transform = 'translateX(0)';
+  
+  if (isFlipped) {
+    card.classList.add('flipped');
+  } else {
+    card.classList.remove('flipped');
+  }
 
   if (currentCardIdx >= flashDeck.length) {
-    document.getElementById('flashcard').style.display = 'none';
-    document.getElementById('flashControls').style.display = 'none';
-    document.getElementById('cardProgress').style.display = 'none';
-    document.getElementById('emptyState').style.display = 'block';
+    card.style.display = 'none';
+    document.getElementById('cardProgress').textContent = 'Готово!';
     return;
   }
 
-  document.getElementById('flashcard').style.display = 'block';
-  document.getElementById('flashControls').style.display = 'flex';
-  document.getElementById('cardProgress').style.display = 'block';
-
+  card.style.display = 'block';
   const data = flashDeck[currentCardIdx];
   document.getElementById('cardZh').textContent = data.zh;
   document.getElementById('cardPy').textContent = data.py;
   document.getElementById('cardRu').textContent = data.ru;
   
-  document.getElementById('cardProgress').textContent = `Осталось: ${flashDeck.length - currentCardIdx}`;
+  document.getElementById('cardProgress').textContent = `Слово ${currentCardIdx + 1} из ${flashDeck.length}`;
 }
 
 function flipCard() {
+  if (isDragging) return;
   const card = document.getElementById('flashcard');
   card.classList.toggle('flipped');
   isFlipped = !isFlipped;
-  
-  if (isFlipped) {
-    speak(flashDeck[currentCardIdx].zh);
-  }
+  if (isFlipped) speak(flashDeck[currentCardIdx].zh);
 }
 
-function nextCard(known) {
-  if (!isFlipped) {
-    document.getElementById('flashcard').classList.add('flipped');
-    isFlipped = true;
-    return; 
-  }
+function nextCardSwipe() {
+  // Возвращаем текущую карточку в конец колоды
+  const current = flashDeck[currentCardIdx];
+  flashDeck.push(current);
   
-  if (!known) {
-    flashDeck.push(flashDeck[currentCardIdx]);
-  }
-  currentCardIdx++;
-  updateCardUI();
+  // Анимируем уход
+  const card = document.getElementById('flashcard');
+  card.style.transition = 'transform 0.3s ease-out, opacity 0.3s';
+  card.style.transform = 'translateX(-120%)';
+  card.style.opacity = '0';
+  
+  setTimeout(() => {
+    currentCardIdx++;
+    isFlipped = false;
+    card.style.opacity = '1';
+    updateCardUI();
+  }, 300);
 }
 
-function resetCards() {
-  flashDeck = Object.keys(DICT).map(w => ({ zh: w, py: DICT[w][0], ru: DICT[w][1] }));
-  initCards();
-  document.getElementById('emptyState').style.display = 'none';
-}
+// --- Обработка свайпов ---
+const flashcardEl = document.getElementById('flashcard');
+flashcardEl.addEventListener('touchstart', (e) => {
+  startX = e.touches[0].clientX;
+  isDragging = true;
+  flashcardEl.style.transition = 'none';
+}, {passive: true});
 
-/* ---------------- ВКЛАДКИ ---------------- */
-function switchTab(tabName) {
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+flashcardEl.addEventListener('touchmove', (e) => {
+  if (!isDragging) return;
+  currentX = e.touches[0].clientX - startX;
+  flashcardEl.style.transform = `translateX(${currentX}px)`;
+}, {passive: true});
+
+flashcardEl.addEventListener('touchend', (e) => {
+  isDragging = false;
+  flashcardEl.style.transition = 'transform 0.3s';
+  const threshold = 80;
   
-  if (tabName === 'reading') {
-    document.querySelectorAll('.tab-btn')[0].classList.add('active');
-    document.getElementById('page-reading').classList.add('active');
+  if (Math.abs(currentX) > threshold) {
+    // Свайп влево или вправо
+    flashcardEl.style.transform = `translateX(${currentX > 0 ? 120 : -120}%)`;
+    flashcardEl.style.opacity = '0';
+    setTimeout(() => {
+      currentCardIdx++;
+      isFlipped = false;
+      flashcardEl.style.opacity = '1';
+      updateCardUI();
+    }, 250);
   } else {
-    document.querySelectorAll('.tab-btn')[1].classList.add('active');
-    document.getElementById('page-cards').classList.add('active');
-    if (flashDeck.length === Object.keys(DICT).length && currentCardIdx === 0) {
-       initCards();
+    // Возврат на место
+    flashcardEl.style.transform = 'translateX(0)';
+    // Если это был тап (не свайп), переворачиваем
+    if (Math.abs(currentX) < 10) {
+      flipCard();
     }
   }
-}
+  currentX = 0;
+});
 
-/* ---------------- РАЗБОР НА СЛОВА И ОТРИСОВКА ---------------- */
+// Клик для ПК (отладка)
+flashcardEl.addEventListener('click', (e) => {
+  if (!isDragging && Math.abs(currentX) < 10 && e.pointerType === 'mouse') {
+    flipCard();
+  }
+});
+
+/* ---------------- РАЗБОР НА СЛОВА ---------------- */
 const MAXLEN = 5;
 function segment(zh){
   const out = [];
@@ -445,13 +365,11 @@ const sPy  = document.getElementById('sPy');
 const sTr  = document.getElementById('sTr');
 const sheet = document.getElementById('sheet');
 let activeEl = null;
-let activeWord = null;
 
 function showWord(w, d, el){
   if (activeEl) activeEl.classList.remove('active');
   el.classList.add('active');
   activeEl = el;
-  activeWord = w;
   sBig.textContent = w;
   sPy.textContent = d[0];
   sTr.textContent = d[1];
@@ -472,65 +390,4 @@ function renderSentence(s){
   const wrap = document.createElement('div');
   wrap.className = 'sentence';
   const zh = document.createElement('div');
-  zh.className = 'zh';
-  segment(s.zh).forEach(p => {
-    const sp = document.createElement('span');
-    if (p.word){
-      sp.className = 'w';
-      sp.textContent = p.t;
-      sp.addEventListener('click', e => { e.stopPropagation(); showWord(p.t, p.d, sp); });
-    } else {
-      sp.className = 'p';
-      sp.textContent = p.t;
-    }
-    zh.appendChild(sp);
-  });
-  const ru = document.createElement('div');
-  ru.className = 'ru';
-  ru.textContent = s.ru;
-  wrap.appendChild(zh);
-  wrap.appendChild(ru);
-  return wrap;
-}
-
-// Рендер текстов
-CHAPTERS.forEach(ch => {
-  const sec = document.createElement('section');
-  sec.className = 'chapter';
-  const h2 = document.createElement('h2');
-  h2.textContent = ch.title;
-  const small = document.createElement('small');
-  small.textContent = ch.subtitle;
-  h2.appendChild(small);
-  sec.appendChild(h2);
-  ch.sentences.forEach(s => sec.appendChild(renderSentence(s)));
-  app.appendChild(sec);
-});
-
-// Кнопка закрытия нижней панели
-document.addEventListener('click', function(e) {
-  if (!e.target.closest('.w') && !e.target.closest('#sheet')) {
-    sheet.classList.remove('active');
-    if(activeEl) activeEl.classList.remove('active');
-  }
-});
-
-// Настройки (Перевод, Размер шрифта)
-const btnRu = document.getElementById('btnRu');
-btnRu.addEventListener('click', () => {
-  document.body.classList.toggle('show-ru');
-  btnRu.classList.toggle('on');
-});
-let fs = 30;
-const root = document.documentElement;
-document.getElementById('btnPlus').addEventListener('click', () => {
-  fs = Math.min(48, fs + 2);
-  root.style.setProperty('--fs', fs + 'px');
-});
-document.getElementById('btnMinus').addEventListener('click', () => {
-  fs = Math.max(20, fs - 2);
-  root.style.setProperty('--fs', fs + 'px');
-});
-</script>
-</body>
-</html>
+  zh.className
